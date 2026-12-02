@@ -1,143 +1,275 @@
-# Battery Management System
 
-A NextJS-based web application for monitoring and managing battery charging/discharging sessions with real-time capacity and health tracking.
+# 🔋 BatteryVitals — IoT-Based Battery Health Monitoring System
 
-## Features
+![Next.js](https://img.shields.io/badge/Next.js-14-000000?style=flat-square&logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)
+![ESP32](https://img.shields.io/badge/ESP32-E7352C?style=flat-square&logo=espressif&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 
-### Real-time Battery Monitoring
-- **Voltage & Current Tracking**: Live monitoring of battery voltage and current
-- **Measured Capacity**: Calculated by integrating current during discharge to cutoff voltage (Ah)
-- **State of Health (SOH)**: Calculated as `SOH = Measured Capacity / Rated Capacity × 100`
-- **Session Management**: Track charging and discharging sessions with detailed logs
-- **Backup Capacity Table**: Dedicated Firebase table for ESP32 access to battery capacity data
+## 📌 Project Overview
 
-### Key Components
-- **Port Cards**: Individual monitoring cards for each battery port
-- **Live Charts**: Real-time visualization of voltage and current data
-- **History Tracking**: Complete session history with performance metrics
-- **AI Optimization**: Intelligent charging parameter optimization
+BatteryVitals is an IoT-based battery health monitoring and evaluation system designed to monitor battery charging and discharging sessions, measure actual battery capacity, and evaluate State of Health (SOH).
 
-## Getting Started
+The system integrates ESP32-based embedded hardware with a Next.js web application and Firebase Realtime Database to provide real-time battery telemetry, session management, performance visualization, and intelligent charging parameter recommendations.
 
-1. **Install Dependencies**
-   ```bash
-   npm install
-   ```
+This project was developed as a collaborative university hardware project at the Faculty of Information Technology, University of Moratuwa.
 
-2. **Environment Setup**
-   - Create a `.env` file with your Firebase configuration
-   - Ensure you have `serviceAccountKey.json` for data simulation
+## ✨ Key Features
 
-3. **Run the Application**
-   ```bash
-   npm run dev
-   ```
+- **Real-Time Battery Monitoring** — Live voltage and current measurements.
+- **Battery Capacity Measurement** — Current integration during discharge sessions.
+- **State of Health Evaluation** — Battery health estimation based on measured and rated capacity.
+- **Multi-Port Monitoring** — Individual monitoring interfaces for four battery ports.
+- **Charging and Discharging Management** — Monitoring of charging, discharging, and resting states.
+- **Live Data Visualization** — Interactive voltage and current charts.
+- **Session History** — Historical battery performance and session records.
+- **ESP32 Integration** — Real-time communication between embedded hardware and Firebase.
+- **AI-Assisted Optimization** — Intelligent charging parameter recommendations.
+- **Capacity Data Synchronization** — Dedicated Firebase data structure for embedded device access.
 
-4. **Test Data Simulation**
-   ```bash
-   # Simulate charging data
-   python send_sample_data.py
-   
-   # Simulate discharging data
-   python send_discharge_data.py
-   ```
+## 🛠️ Technology Stack
 
-## Data Structure
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js 14, React, TypeScript |
+| UI Components | Radix UI |
+| Styling | Tailwind CSS |
+| Database | Firebase Realtime Database |
+| Data Visualization | Recharts |
+| State Management | React Hooks |
+| Embedded System | ESP32 |
+| AI Integration | Google Gemini API |
+| Data Simulation | Python |
+| Version Control | Git, GitHub |
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    A[Battery Under Test] --> B[Voltage and Current Monitoring]
+    B --> C[ESP32 Microcontroller]
+    C <-->|Real-time Data| D[Firebase Realtime Database]
+    D <-->|Data Synchronization| E[Next.js Web Application]
+    E --> F[Monitoring Dashboard]
+    E --> G[Capacity and SOH Evaluation]
+    E --> H[Session History]
+    E <-->|AI Recommendations| I[Google Gemini API]
+```
+
+The ESP32 collects battery measurements and communicates with Firebase Realtime Database. The web application retrieves and visualizes battery telemetry while providing capacity calculations, health evaluation, and historical session management.
+
+## 🔌 Multi-Port Battery Monitoring
+
+The system supports four battery monitoring ports.
+
+| Port | Battery Type |
+|---|---|
+| Port 1 | LiPo / Li-ion |
+| Port 2 | LiPo / Li-ion |
+| Port 3 | LiPo / Li-ion |
+| Port 4 | Lead Acid |
+
+Each port provides an individual monitoring interface for battery measurements, session status, and performance metrics.
+
+## ⚙️ System Workflow
+
+1. Connect the battery to the monitoring system.
+2. Configure the battery type and rated capacity.
+3. Monitor the charging session.
+4. Transition through the resting state as applicable.
+5. Begin the discharging session.
+6. Collect real-time voltage and current measurements.
+7. Measure battery capacity until the configured cutoff voltage is reached.
+8. Calculate the State of Health (SOH).
+9. Review session history and performance metrics.
+
+## 📊 Battery Health Evaluation
+
+### Battery Capacity Calculation
+
+Measured battery capacity is calculated by integrating discharge current over time.
+
+```text
+Measured Capacity (Ah) = Σ(Current (A) × Time Interval (s)) / 3600
+```
+
+Capacity measurement is performed during discharging sessions until the configured cutoff voltage is reached.
+
+### State of Health (SOH)
+
+```text
+SOH (%) = (Measured Capacity / Rated Capacity) × 100
+```
+
+The calculated SOH represents the battery's measured capacity relative to its rated capacity.
+
+SOH may exceed 100% when the measured capacity exceeds the manufacturer's rated capacity.
+
+### Battery Operating States
+
+| State | Description | Capacity Measurement |
+|---|---|---|
+| Charging | Battery is being charged | Inactive |
+| Discharging | Battery is being discharged | Active |
+| Resting | Battery is not actively charging or discharging | Inactive |
+
+### Configured Cutoff Voltages
+
+| Battery Type | Cutoff Voltage |
+|---|---|
+| LiPo / Li-ion | 3.0 V per cell |
+| Lead Acid | 10.5 V per 12 V battery |
+| NiMH / NiCd | 0.9 V per cell |
+
+These values represent the project's configured thresholds. Actual operating limits must follow the battery manufacturer's specifications and appropriate protection requirements.
+
+## 🗄️ Data Management
 
 ### Session Data
-Each battery session includes:
-- `startTime`: Session start timestamp
-- `status`: 'charging', 'discharging', 'completed', or 'error'
-- `type`: Current battery state - 'charging', 'discharging', or 'resting'
-- `batteryType`: Type of battery (e.g., 'LiPo', 'Lead Acid')
-- `ratedCapacity`: Battery's rated capacity in Ah (required for SOH calculation)
-- `logs`: Time-series data of voltage and current measurements
-- `currentVoltage`: Latest voltage reading
-- `currentCurrent`: Latest current reading
 
-### Capacity Calculation
-The system calculates measured capacity by integrating current over time during discharge to cutoff voltage:
-```
-Capacity = Σ(Current × Time) during discharge to cutoff voltage
-```
+Each battery session maintains the following information:
 
-**Important**: Capacity is only measured when `type = 'discharging'`. The system automatically detects discharge sessions and applies appropriate cutoff voltages based on battery type.
+| Attribute | Description |
+|---|---|
+| `startTime` | Session start timestamp |
+| `status` | Charging, discharging, completed, or error |
+| `type` | Current battery operating state |
+| `batteryType` | Battery chemistry |
+| `ratedCapacity` | Manufacturer-rated capacity in Ah |
+| `logs` | Historical voltage and current measurements |
+| `currentVoltage` | Latest voltage measurement |
+| `currentCurrent` | Latest current measurement |
 
-**Battery States**:
-- **`charging`**: Battery is being charged - capacity measurement not available
-- **`discharging`**: Battery is being discharged - capacity measurement active
-- **`resting`**: Battery is neither charging nor discharging - capacity measurement not available
+### Battery Capacity Backup System
 
-### Cutoff Voltages by Battery Type
-- **LiPo/Li-ion**: 3.0V per cell
-- **Lead Acid**: 10.5V per 12V cell  
-- **NiMH/NiCd**: 0.9V per cell
+A dedicated Firebase data structure provides ESP32 devices with convenient access to rated battery capacity information.
 
-### SOH Calculation
-State of Health is calculated as:
-```
-SOH = (Measured Capacity / Rated Capacity) × 100
-```
-
-**Note**: SOH can exceed 100% for new batteries that exceed their rated capacity.
-
-## Usage
-
-1. **Start a Session**: Connect a battery to begin monitoring
-2. **Set Rated Capacity**: Enter the battery's rated capacity in mAh or Ah (e.g., 2200 mAh or 2.2 Ah)
-3. **Monitor Battery State**: Watch the `type` attribute to see current battery state
-4. **Charge First**: Set `type = 'charging'` and fully charge the battery
-5. **Discharge to Measure**: Set `type = 'discharging'` to measure actual capacity
-6. **Monitor Metrics**: Watch real-time voltage, current, capacity, and SOH during discharge
-7. **View History**: Access complete session data and performance trends
-8. **Optimize**: Use AI-powered optimization for charging parameters
-
-**Capacity Measurement Workflow**:
-- Set `type = 'charging'` and charge the battery completely
-- Switch to `type = 'discharging'` to begin capacity measurement
-- Monitor until battery reaches cutoff voltage
-- System automatically calculates measured capacity and SOH when `type = 'discharging'`
-- Set `type = 'resting'` when battery is not actively being used
-
-## Backup Battery Capacity System
-
-### Overview
-The system includes a dedicated backup table (`/batteryCapacityBackup`) that stores battery capacity information for all discharging sessions across all 4 ports. Ports 1-3 are for LiPo/Li-ion batteries, while Port 4 is specifically designated for Lead Acid batteries. This provides:
-
-- **ESP32 Easy Access**: Simple Firebase path for embedded devices
-- **Capacity Input Restriction**: Capacity can only be set during discharging sessions
-- **Historical Management**: Add capacity to completed sessions via session history
-- **Real-time Sync**: Automatic updates when capacity changes or sessions end
-
-### Key Features
-- **Restricted Input**: Capacity input only available during discharging sessions
-- **Backup Table**: Dedicated Firebase table for ESP32 access
-- **Session History**: Edit capacity for completed discharging sessions
-- **Multi-port Support**: Supports all 4 ports including Lead Acid batteries
-- **Automatic Cleanup**: Removes completed sessions from backup table
-
-### ESP32 Access
-ESP32 devices can access battery capacity data via:
-```
+```text
 /batteryCapacityBackup/{port_id}/ratedCapacity
 ```
 
-For detailed implementation and examples, see [BACKUP_BATTERY_CAPACITY_README.md](BACKUP_BATTERY_CAPACITY_README.md).
+The backup system supports:
 
-**Rated Capacity Input**:
-- **mAh Input**: Enter capacity in milliampere-hours (e.g., "2200 mAh", "2200mah")
-- **Ah Input**: Enter capacity in ampere-hours (e.g., "2.2 Ah", "2.2ah")
-- **Auto-conversion**: mAh values are automatically converted to Ah for calculations
-- **Validation**: System validates input and prevents negative or invalid values
+- Real-time capacity synchronization
+- Multi-port capacity management
+- Capacity input during discharge sessions
+- Historical capacity updates
+- Automatic cleanup of completed session entries
+- Automatic conversion between mAh and Ah
 
-## Technical Details
+For additional implementation details, refer to the [Battery Capacity Documentation](./BACKUP_BATTERY_CAPACITY_README.md).
 
-- **Frontend**: Next.js 14 with TypeScript
-- **UI Components**: Radix UI with Tailwind CSS
-- **Real-time Data**: Firebase Realtime Database
-- **Charts**: Recharts for data visualization
-- **State Management**: React hooks with custom data fetching
+## 🚀 Getting Started
 
-## Contributing
+### Prerequisites
 
-This project uses modern React patterns and TypeScript. Ensure all new features include proper type definitions and error handling.
+- Node.js and npm
+- Firebase project with Realtime Database
+- Python for optional data simulation
+- Gemini API key for AI-assisted features
+- ESP32 hardware for physical battery monitoring
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Minothma/BatteryVitals.git
+cd BatteryVitals
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Create a local `.env` file using the provided `.env.example` template.
+
+For Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+For Linux or macOS:
+
+```bash
+cp .env.example .env
+```
+
+Replace the placeholder values with your own authorized Firebase and Gemini configuration.
+
+```env
+NEXT_PUBLIC_FIREBASE_API_KEY=your_firebase_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
+NEXT_PUBLIC_FIREBASE_DATABASE_URL=your_firebase_database_url
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_firebase_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+NEXT_PUBLIC_FIREBASE_APP_ID=your_firebase_app_id
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+### 4. Run the Application
+
+```bash
+npm run dev
+```
+
+Open the application at:
+
+```text
+http://localhost:3000
+```
+
+### 5. Optional Data Simulation
+
+Configure authorized Firebase service account credentials locally before running the simulation scripts.
+
+Simulate charging data:
+
+```bash
+python send_sample_data.py
+```
+
+Simulate discharging data:
+
+```bash
+python send_discharge_data.py
+```
+
+## 📚 Additional Documentation
+
+- [ESP32 Integration Guide](./ESP32_INTEGRATION.md)
+- [Battery Capacity Backup Documentation](./BACKUP_BATTERY_CAPACITY_README.md)
+- [Project Documentation](./docs)
+
+## 🔐 Security and Configuration
+
+- Environment-specific configuration is managed through a local `.env` file.
+- The repository provides an `.env.example` template containing placeholder values.
+- Local environment files must not be committed to version control.
+- Firebase service account credentials must remain private.
+- Gemini API credentials must be handled securely and must not be exposed in client-side code.
+- Firebase access should be protected through appropriate authentication, API restrictions, and database security rules.
+
+## 🎓 Academic Project
+
+**University:** University of Moratuwa  
+**Faculty:** Faculty of Information Technology  
+**Project Type:** Collaborative Hardware and IoT Development Project
+
+The project combines embedded systems, web application development, cloud-based data synchronization, and battery performance analysis to demonstrate an integrated hardware-software solution.
+
+## 🤝 Contributing
+
+Contributions should follow established TypeScript and React development practices, including proper type definitions, input validation, error handling, and secure configuration management.
+
+---
+
+<p align="center">
+  Developed as a collaborative university project at the University of Moratuwa.
+</p>
